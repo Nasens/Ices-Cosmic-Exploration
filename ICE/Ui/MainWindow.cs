@@ -7,6 +7,7 @@ using ICE.Ui.MainUi;
 using ICE.Ui.MainUi.HelpFolder;
 using ICE.Ui.MainUi.ModeSelect_Modes;
 using ICE.Ui.MainUi.Settings;
+using ICE.Ui.MainUi.Settings.Settings_Misc;
 using ICE.Ui.MainUi.Settings.Settings_Table;
 using System.Collections.Generic;
 using System.Reflection;
@@ -72,7 +73,7 @@ namespace ICE.Ui
             [WindowSelection.GatheringProfiles] = () => GatherSettings.Draw(),
             [WindowSelection.MissionPriority] = () => Priority_Settings.Draw(),
             [WindowSelection.CharacterSettings] = () => Character_Settings.Draw(),
-            [WindowSelection.MiscSettings] = () => Misc_Settings.Draw(),
+            [WindowSelection.MiscSettings] = () => SettingsUi.Draw(),
             [WindowSelection.TravelSettings] = () => TravelSettings.Draw(),
 
             // Hub Activities
@@ -159,13 +160,13 @@ namespace ICE.Ui
                     // "Stand Mode \n" +
                     "标准模式 \n" +
                     // "-> Used to select which missions you want to grind. It'll priortize in the following order by default:\n" +
-                    "-> 用于选择要刷取的任务，按以下优先级排序：\n" +
+                    "-> 勾选要刷取的任务。默认任务优先级如下：\n" +
                     // "-> Critical -> Provisional [Sequence/Timed/Weather] -> Standard [A->D] -> Mastery (if applicable)\n" +
-                    "-> 紧急 -> 临时 [序列/限时/天气] -> 标准 [A->D] -> Mastery (if applicable)\n" +
+                    "-> 紧急任务 → 临时任务（序列、限时、天气）→ 标准任务（A 到 D 级）→ 熟练探索任务（如已解锁）\n" +
                     // "-> Select which missions you want to do, and go at it.\n" +
-                    "-> 选择要执行的任务，然后开始刷取。\n" +
+                    "-> 启用无人机搜索后，默认会优先搜索无人机。\n" +
                     // "-> If you would like to change the priority, set it in Settings -> Mission Priority",
-                    "-> If you would like to change the priority, set it in Settings -> Mission Priority",
+                    "-> 可在「设置 → 任务优先级」中调整顺序。",
                 ModeSelect.LevelMode =>
                     // "Leveling Grind\n" +
                     "练级模式\n" +
@@ -174,7 +175,7 @@ namespace ICE.Ui
                     // "-> These are hand picked by me, and determined by the time it takes to complete it\n" +
                     "-> 这些任务经过人工筛选，以完成时间为依据\n" +
                     // "-> For crafters it's whatever missions take the least amount of progress" +
-                    "-> 对制作职业而言，选择进度需求最少的任务" +
+                    "-> 制作职业优先选择所需作业量最少的任务。\n" +
                     // "-> For gathering, it's whatever is the least pain to do w/ the minimum amount of skills\n" +
                     "-> 对采集职业而言，选择技能需求最少、最省力的任务\n" +
                     // "**These will automatically set settings for using these modes temporarily**",
@@ -183,18 +184,18 @@ namespace ICE.Ui
                     // "Relic Grind\n" +
                     "宇宙工具刷取模式\n" +
                     // "-> Automatically select which missions that are best to finish up your relic\n" +
-                    "-> 自动选择最适合完成 Relic 进度的任务\n" +
+                    "-> 自动选择最适合升级宇宙工具的任务\n" +
                     // "-> These are weighed based on what is needed to complete the tool to the next step\n" +
-                    "-> 根据工具升级所需材料进行权重计算\n" +
+                    "-> 根据工具升级所需的宇宙数据分配权重\n" +
                     // "-> If you want to only do certain missions, enable the option and select which ones you want to do",
                     "-> 若只想执行特定任务，请启用选项并勾选目标任务",
                 ModeSelect.AgendaMode =>
                     // "This mode is if you want to do a series of things in a particular order. So for example, if you wanted to grind out all the relics on all the classes back to back\n" +
-                    "此模式用于按特定顺序执行一系列操作。例如，你想连续刷完所有职业的 Relic\n" +
+                    "此模式按指定顺序执行任务。例如，可以依次升级所有职业的宇宙工具，\n" +
                     // "Or if you wanted to do the relic on WVR -> Then farm score on BTN -> Farm credits on BSM\n" +
-                    "或者先刷 WVR 的 Relic -> 再在 BTN 上刷分数 -> 最后在 BSM 上刷点数\n" +
+                    "也可以先升级裁衣匠的宇宙工具，再用园艺工刷技巧点，最后用锻铁匠刷信用点。\n" +
                     // "Really is the \"I want to do this order of things\" kind of thing.\n" +
-                    "本质上就是「我想按这个顺序做事」的模式。\n" +
+                    "可在「宇宙议程」中设置各项目标和顺序。\n" +
                     // "Note. I'm not responsible if you leave this on and get banned for it. I'm not one for leaving things at their pc, but people are watching always. Keep this in mind",
                     "注意：请勿无人值守运行，存在封号风险。请自行承担后果。",
                 ModeSelect.MissionGoldMode =>

@@ -189,7 +189,7 @@ namespace ICE.Ui.MainUi.Settings.Settings_Table
                 if (ImGui.IsItemHovered())
                 {
                     // ImGui.SetTooltip("When enabled, Stellar Return will still be used to return to the hub\nfor activities like credit purchases, gambling, drone bits, and repairs.");
-                    ImGui.SetTooltip("启用后，星界返回仍会用于返回中枢，\n以进行点数购物、赌博、无人机代币和修理等活动。");
+                    ImGui.SetTooltip("启用后，星界返回仍会用于返回中枢，\n以便兑换物品、参加宇宙好运道、使用无人机晶片或修理装备。");
                 }
             }
 

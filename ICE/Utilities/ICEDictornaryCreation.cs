@@ -146,6 +146,11 @@ public sealed partial class ICE
             {
                 // Purely a crafting job. Expert Recipes checked later.
                 attributes = MissionAttributes.Craft;
+                if (missionToDo.WKSMissionText.RowId is 100 or 147)
+                {
+                    attributes |= MissionAttributes.Collectables;
+                }
+
             }
             else
             {
@@ -284,7 +289,7 @@ public sealed partial class ICE
                     if (keyId == 574)
                     {
                         string recipes = string.Join(",", recipeIds);
-                        IceLogging.Verbose($"RecipeIds in Mission 574 | {recipes}");
+                        IceLogging.Verbose($"任务 574 的配方 ID | {recipes}");
                     }
 
                     if (recipeIds.Count == 1)
@@ -522,7 +527,7 @@ public sealed partial class ICE
             }
 
             if (tempActionId != 0)
-                IceLogging.Verbose($"Temp ActionId: {tempActionId} | MissionID: {keyId}", debugOnly: true);
+                IceLogging.Verbose($"临时技能 ID：{tempActionId} | 任务 ID：{keyId}", debugOnly: true);
             if (tempActionId == 42060)
             {
                 if (attributes.HasFlag(MissionAttributes.Score_Boon) && attributes.HasFlag(MissionAttributes.Score_Chain))

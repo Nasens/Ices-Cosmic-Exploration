@@ -49,10 +49,10 @@ namespace ICE.Ui.MainUi.Settings
             "恩惠计分", 
             "连锁 + 恩惠计分", 
             "双职业",
-            "Greater Reach [采集数量]",
-            "Greater Reach [恩惠]",
-            "Greater Reach [连锁]",
-            "Greater Reach [恩惠 + 连锁]",
+            "扩展研究 [采集数量]",
+            "扩展研究 [恩惠]",
+            "扩展研究 [连锁]",
+            "扩展研究 [恩惠 + 连锁]",
         ];
         // private static readonly string[] RankLabels = ["All Missions", "D and above", "C and above", "B and above", "A and above", "EX and above", "EX+ only"];
         private static readonly string[] RankLabels = ["全部任务", "D 级及以上", "C 级及以上", "B 级及以上", "A 级及以上", "EX 级及以上", "仅 EX+"];

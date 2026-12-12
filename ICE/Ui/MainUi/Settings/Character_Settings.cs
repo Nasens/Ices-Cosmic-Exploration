@@ -317,14 +317,14 @@ namespace ICE.Ui.MainUi.Settings
                 bool hasExpertOverride = ov.Artisan_GlobalExpert != null;
 
                 // if (ImGui.Checkbox("Override Standard Artisan settings##ovStd", ref hasStandardOverride))
-                if (ImGui.Checkbox("覆盖标准 Artisan 设置##ovStd", ref hasStandardOverride))
+                if (ImGui.Checkbox("覆盖 Artisan 标准制作设置##ovStd", ref hasStandardOverride))
                 {
                     ov.Artisan_GlobalStandard = hasStandardOverride ? CloneRef(C.Artisan_GlobalStandard) : null;
                     C.Save();
                 }
                 ImGui.SameLine();
                 // if (ImGui.Checkbox("Override Expert Artisan settings##ovExp", ref hasExpertOverride))
-                if (ImGui.Checkbox("覆盖专家 Artisan 设置##ovExp", ref hasExpertOverride))
+                if (ImGui.Checkbox("覆盖 Artisan 高难度制作设置##ovExp", ref hasExpertOverride))
                 {
                     ov.Artisan_GlobalExpert = hasExpertOverride ? CloneRef(C.Artisan_GlobalExpert) : null;
                     C.Save();
@@ -346,7 +346,7 @@ namespace ICE.Ui.MainUi.Settings
                 ArtisanCraftType.Raphael => "Raphael 求解器",
                 ArtisanCraftType.ProgressOnly => "仅进度求解器",
                 ArtisanCraftType.Standard => "标准求解器",
-                ArtisanCraftType.Expert => "专家配方求解器",
+                ArtisanCraftType.Expert => "高难度配方求解器",
                 _ => "未知"
             };
 
@@ -426,7 +426,7 @@ namespace ICE.Ui.MainUi.Settings
                     // ImGui.TableSetupColumn("Standard Craft Settings");
                     // ImGui.TableSetupColumn("Expert Craft Settings");
                     ImGui.TableSetupColumn("标准制作设置");
-                    ImGui.TableSetupColumn("专家制作设置");
+                    ImGui.TableSetupColumn("高难度制作设置");
                     ImGui.TableHeadersRow();
 
                     bool stdDisabled = ov != null && ov.Artisan_GlobalStandard == null;
@@ -658,7 +658,7 @@ namespace ICE.Ui.MainUi.Settings
                         ImGui.TableSetColumnIndex(0);
                         ImGui.AlignTextToFramePadding();
                         // ImGui.Text("Manual");
-                        ImGui.Text("秘籍");
+                        ImGui.Text("制作指南");
 
                         ImGui.TableNextColumn();
                         using (ImRaii.Disabled(stdDisabled))
@@ -730,7 +730,7 @@ namespace ICE.Ui.MainUi.Settings
                         ImGui.TableSetColumnIndex(0);
                         ImGui.AlignTextToFramePadding();
                         // ImGui.Text("Squadron Manual");
-                        ImGui.Text("部队秘籍");
+                        ImGui.Text("军用指南");
 
                         ImGui.TableNextColumn();
                         using (ImRaii.Disabled(stdDisabled))
@@ -1032,7 +1032,7 @@ namespace ICE.Ui.MainUi.Settings
             {
                 bool swapJobs = C.Relic_SwapJob;
                 // if (ImGui.Checkbox("Swap jobs when turning in relic", ref swapJobs))
-                if (ImGui.Checkbox("Relic 交付时切换职业", ref swapJobs))
+                if (ImGui.Checkbox("交付宇宙工具时切换职业", ref swapJobs))
                 { 
                     C.Relic_SwapJob = swapJobs; 
                     C.Save(); 
@@ -1073,7 +1073,7 @@ namespace ICE.Ui.MainUi.Settings
                     current => {
                         bool v = current;
                         // if (ImGui.Checkbox("Swap jobs when turning in relic", ref v) && ov.Relic_SwapJob.HasValue)
-                        if (ImGui.Checkbox("Relic 交付时切换职业", ref v) && ov.Relic_SwapJob.HasValue)
+                        if (ImGui.Checkbox("交付宇宙工具时切换职业", ref v) && ov.Relic_SwapJob.HasValue)
                         { 
                             ov.Relic_SwapJob = v; 
                             C.Save(); 

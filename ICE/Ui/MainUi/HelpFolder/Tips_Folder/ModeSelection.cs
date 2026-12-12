@@ -66,11 +66,11 @@ namespace ICE.Ui.MainUi.HelpFolder.Tips_Folder
             // ImGui.TextWrapped("This gives you full control over what missions to run, making it ideal for:");
             ImGui.TextWrapped("你可以完全控制要执行的任务，适合以下场景：");
             // ImGui.BulletText("Score Farming — select specific high-value missions");
-            ImGui.BulletText("刷分数 — 选择特定高价值任务");
+            ImGui.BulletText("刷技巧点 — 选择特定高价值任务");
             // ImGui.BulletText("Exp Grinding");
             ImGui.BulletText("刷经验");
             // ImGui.BulletText("Credit / Planetary Credits / Token farming");
-            ImGui.BulletText("刷点数 / 行星点数 / 代币");
+            ImGui.BulletText("刷宇宙信用点、行星信用点或代币");
             ImGui.TextWrapped(
                 // "Basic missions (Ranks D→A) will only pull from the class you started on. " +
                 // "Provisional missions (Weather, Timed, and Sequence) and Red Alerts will be picked up " +
@@ -105,7 +105,7 @@ namespace ICE.Ui.MainUi.HelpFolder.Tips_Folder
             // ImGui.BulletText("Oizys   — Rank VI Max");
             ImGui.BulletText("奥伊兹 — 最高 VI 级");
             // ImGui.BulletText("Auxesia - Rank VII Max");
-            ImGui.BulletText("Auxesia — 最高 VII 级");
+            ImGui.BulletText("奥克塞西亚 — 最高 VII 级");
             // ImGui.TextWrapped("So make sure that you're on the correct planet to accomodate for the exp that you need" +
             //     "and to allow for completion your relic.");
             ImGui.TextWrapped("请务必待在正确的星球上，以满足所需经验" +
@@ -157,7 +157,7 @@ namespace ICE.Ui.MainUi.HelpFolder.Tips_Folder
             // ImGui.BulletText("Quality DOES NOT MATTER for these");
             ImGui.BulletText("这些任务的品质无关紧要");
             // ImGui.BulletText("YOU WILL NEED TO GO UNLOCK COLLECTABLES IN MOR DHONA AT LV. 50 IF YOU HAVEN'T ALREADY");
-            ImGui.BulletText("若尚未解锁，需在 50 级时前往摩杜纳解锁收藏品");
+            ImGui.BulletText("达到 50 级后，前往伊修加德基础层完成「一流工匠的新工作」以解锁收藏品。");
             // ImGui.BulletText("You can get away with leveling up your gear at the following levels if you really wanna be stingy like me:");
             ImGui.BulletText("如果你也想和我一样省事，以下等级再更换装备完全够用：");
             // ImGui.BulletText("Lv. 10 -> 35 -> 52 -> 80");
@@ -191,7 +191,7 @@ namespace ICE.Ui.MainUi.HelpFolder.Tips_Folder
             // ImGui.BulletText("Leveling selected classes to to a specific level");
             ImGui.BulletText("将所选职业练到指定等级");
             // ImGui.BulletText("Farming specific classes scores to 500k");
-            ImGui.BulletText("将指定职业分数刷到 500k");
+            ImGui.BulletText("将指定职业的技巧点刷到 50 万");
             // ImGui.BulletText("Completed relics on all classes");
             ImGui.BulletText("完成所有职业的宇宙工具");
             // ImGui.TextWrapped("You can specify the modes that you want to use these from, and it will run continue attempting to do that class until that objective is complete." +

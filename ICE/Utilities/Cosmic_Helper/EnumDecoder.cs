@@ -12,7 +12,7 @@ public static unsafe partial class CosmicHelper
     {
         if (CosmicMoonRegistry.TryGetMoonForMaxRelicOption(option, out var moon))
             // return $"Max {moon.DisplayName} Relic [Lv. {moon.MaxRelicStage}]";
-            return $"{moon.DisplayName} 宇宙工具已满 [Lv. {moon.MaxRelicStage}]";
+            return $"{moon.DisplayName} 宇宙工具升至满级（{moon.MaxRelicStage} 级）";
 
         return option switch
         {
@@ -21,20 +21,20 @@ public static unsafe partial class CosmicHelper
             // PlaylistOptions.SelectedRelicLv => "Selected Relic Level",
             PlaylistOptions.SelectedRelicLv => "所选宇宙工具等级",
             // PlaylistOptions.CreditAmount => "Credit Amount",
-            PlaylistOptions.CreditAmount => "宇宙点数",
+            PlaylistOptions.CreditAmount => "宇宙信用点",
             // PlaylistOptions.PlanetAmount => "Planetary Credit Amount",
-            PlaylistOptions.PlanetAmount => "行星点数",
+            PlaylistOptions.PlanetAmount => "行星信用点",
             // PlaylistOptions.DronebitAmount => "Planetary Dronebit Amount",
-            PlaylistOptions.DronebitAmount => "行星无人机代币",
+            PlaylistOptions.DronebitAmount => "无人机晶片",
             // PlaylistOptions.ClassLevel => "Class Level",
             PlaylistOptions.ClassLevel => "职业等级",
             // PlaylistOptions.ClassScore => "Class Score",
-            PlaylistOptions.ClassScore => "职业分数",
+            PlaylistOptions.ClassScore => "技巧点",
             // PlaylistOptions.GoldClassMissions => "All Missions Golded",
-            PlaylistOptions.GoldClassMissions => "全部任务已金牌",
+            PlaylistOptions.GoldClassMissions => "所有任务均获金牌",
             // PlaylistOptions.ToolMaxExp => "Max Tool Exp",
             PlaylistOptions.ToolMaxExp => "宇宙工具经验已满",
-            PlaylistOptions.MasteryScore => "Mastery Score",
+            PlaylistOptions.MasteryScore => "熟练点",
             _ => "未知"
         };
     }
@@ -56,7 +56,8 @@ public static unsafe partial class CosmicHelper
         // TurninState.TimeExpired => "TimeExpired",
         TurninState.TimeExpired => "限时结束",
         // TurninState.Master_Score => "Master_Score",
-        TurninState.Master_Score => "大师分数",
+        TurninState.Master_Score => "目标分数",
+        TurninState.Master_Items => "目标物品数",
         _ => "未知"
     };
 
@@ -65,17 +66,17 @@ public static unsafe partial class CosmicHelper
         // CosmicWeather.None => "None",
         CosmicWeather.None => "无",
         // CosmicWeather.UmbralWind => "Umbral Wind",
-        CosmicWeather.UmbralWind => "阴风",
+        CosmicWeather.UmbralWind => "灵风",
         // CosmicWeather.MoonDust => "Moon Dust",
         CosmicWeather.MoonDust => "月尘",
         // CosmicWeather.Clouds => "Clouds",
-        CosmicWeather.Clouds => "多云",
+        CosmicWeather.Clouds => "阴云",
         // CosmicWeather.Rain => "Rain",
-        CosmicWeather.Rain => "雨",
+        CosmicWeather.Rain => "小雨",
         // CosmicWeather.ClearSkies => "Clear Skies",
-        CosmicWeather.ClearSkies => "晴朗",
+        CosmicWeather.ClearSkies => "碧空",
         // CosmicWeather.FairSkies => "Fair Skies",
-        CosmicWeather.FairSkies => "碧空",
+        CosmicWeather.FairSkies => "晴朗",
         _ => weather.ToString()
     };
 
@@ -92,11 +93,11 @@ public static unsafe partial class CosmicHelper
         // Config.GambaType.Accessory => "Accessory",
         Config.GambaType.Accessory => "配饰",
         // Config.GambaType.Orchestrion => "Orchestrion",
-        Config.GambaType.Orchestrion => "管弦乐谱",
+        Config.GambaType.Orchestrion => "管弦乐琴乐谱",
         // Config.GambaType.Housing => "Housing",
         Config.GambaType.Housing => "家具",
         // Config.GambaType.Dye => "Dye",
-        Config.GambaType.Dye => "染色",
+        Config.GambaType.Dye => "染剂",
         // Config.GambaType.Other => "Other",
         Config.GambaType.Other => "其他",
         // Config.GambaType.Materia => "Materia",

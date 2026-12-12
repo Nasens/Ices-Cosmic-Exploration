@@ -215,7 +215,7 @@ namespace ICE.Ui.Debug_Tabs.Debug_Tables
                 // ImGui.TableSetupColumn("Rank");
                 ImGui.TableSetupColumn("等级");
                 // ImGui.TableSetupColumn("ToDo ID");
-                ImGui.TableSetupColumn("ToDo ID");
+                ImGui.TableSetupColumn("任务目标 ID");
                 // ImGui.TableSetupColumn("Bronze");
                 ImGui.TableSetupColumn("铜");
                 // ImGui.TableSetupColumn("Silver");

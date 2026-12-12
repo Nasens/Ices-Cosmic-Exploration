@@ -394,7 +394,7 @@ namespace ICE.Scheduler.Tasks
 
                 if (WaitingForSpecialMissions())
                 {
-                    IceLogging.Verbose("Mission agent is active — reading the board without opening WKSMission UI", tag);
+                    IceLogging.Verbose("任务数据已就绪，直接读取任务列表，无需打开 WKSMission 窗口。", tag);
                     return true;
                 }
             }
@@ -547,6 +547,21 @@ namespace ICE.Scheduler.Tasks
             }
             return true;
         }
+        private const string CollectablesWarning = "尚未解锁收藏品，无法继续。\n请前往伊修加德基础层完成任务「一流工匠的新工作」。";
+        private const string ReductionWarning = "尚未解锁精选，无法继续。\n请前往摩杜纳完成任务「生命、精选，另一个答案」。";
+
+        private static void StopForMissingQuest(string message, string tag)
+        {
+            IceLogging.Info(message, tag);
+            Svc.Chat.Print(new()
+            {
+                Message = message,
+                Name = "I.C.E.",
+                Type = Dalamud.Game.Text.XivChatType.Notice
+            });
+            SchedulerMain.DisablePlugin();
+        }
+
         private static bool? CheckMissions(List<uint> missionList, MissionTypes type, uint Goldjob = 0)
         {
             string tag = "[Check Missions: Queue]";
@@ -571,8 +586,7 @@ namespace ICE.Scheduler.Tasks
                     $"临时任务：{provisional}", tag);
             }
 
-            if (CosmicHandler.CanQueryMissionsWithoutUi()
-                || (GenericHelpers.TryGetAddonMaster<WKSMission>("WKSMission", out var missionInfo) && missionInfo.IsAddonReady))
+            if (CosmicHandler.CanQueryMissionsWithoutUi() || (GenericHelpers.TryGetAddonMaster<WKSMission>("WKSMission", out var missionInfo) && missionInfo.IsAddonReady))
             {
                 var basicMissionList = CosmicHandler.Basic_AvailableMissions();
                 var specialMissionList = CosmicHandler.Provisional_AvailableMissions();
@@ -582,16 +596,21 @@ namespace ICE.Scheduler.Tasks
 
                 var job = Goldjob != 0 ? Goldjob : Mission_Settings.SelectedJob;
 
-                // Tool Mastery missions live on their own category tab (3); everything else is Basic (0).
-                byte categoryTab = type is MissionTypes.ToolMastery ? CosmicHandler.ToolMasteryTab : (byte)0;
-
-                if (CorrectJobTab(job, categoryTab))
+                if (CorrectJobTab(job))
                 {
                     if (mode == ModeSelect.LevelMode)
                     {
                         var levelingMission = missionList.FirstOrDefault();
-                        // IceLogging.Verbose($"Leveling Mission: Job: {Mission_Settings.SelectedJob} | Mission: {levelingMission} | Level: {CosmicHelper.SheetMissionDict[levelingMission].Level}", debugOnly: true);
-                        IceLogging.Verbose($"练级任务：职业：{Mission_Settings.SelectedJob} | 任务：{levelingMission} | 等级：{CosmicHelper.SheetMissionDict[levelingMission].Level}", debugOnly: true);
+                        var levelingInfo = CosmicHelper.SheetMissionDict[levelingMission];
+
+                        IceLogging.Verbose($"练级任务：职业 {Mission_Settings.SelectedJob} | 任务 {levelingMission} | 等级 {levelingInfo.Level}");
+
+                        if (levelingInfo.Attributes.HasFlag(MissionAttributes.Collectables) && !QuestCheck.CollectablesUnlocked())
+                        {
+                            StopForMissingQuest(CollectablesWarning, tag);
+                            return true;
+                        }
+
                         if (basicMissionList.Contains(levelingMission))
                         {
                             LogInfo(levelingMission);
@@ -655,7 +674,7 @@ namespace ICE.Scheduler.Tasks
 
                         var urgency = new Dictionary<int, float>();
                         // IceLogging.Verbose("Relic mode was enabled. So going to do checks to see what exp we need", tag);
-                        IceLogging.Verbose("已启用 Relic 模式，开始检查需要哪种经验", tag);
+                        IceLogging.Verbose("已启用 宇宙工具模式，开始检查需要哪种经验", tag);
                         // IceLogging.Verbose($"Current Stage is the max stage? {classInfo.Stage_Current == classInfo.Stage_Next}", tag);
                         IceLogging.Verbose($"当前阶段是否为最大阶段？{classInfo.Stage_Current == classInfo.Stage_Next}", tag);
                         // IceLogging.Verbose($"Exp Current Tallies: [Check before finding missions]", tag);
@@ -672,7 +691,7 @@ namespace ICE.Scheduler.Tasks
                         if (urgency.Count() == 0 || urgency.All(x => x.Value <= 0))
                         {
                             // IceLogging.Verbose("We seem to be still grinding out relic exp (either by choice or cause someone didn't turnin) so we're going to just assign it to go for maxing exp", tag);
-                            IceLogging.Verbose("我们似乎仍在刷取 Relic 经验（可能是有意为之，或是有人没有交付任务），因此将其设定为尽量获取最大经验", tag);
+                            IceLogging.Verbose("仍需获取宇宙工具经验，将优先选择经验奖励最高的任务。", tag);
                             foreach (var exp in classInfo.CurrentExp)
                                 urgency[exp.Key] = 1f - (float)exp.Value.Current / exp.Value.Max;
                         }
@@ -795,7 +814,7 @@ namespace ICE.Scheduler.Tasks
 
 
                         // IceLogging.Verbose($"Relic Mode, Exp Requirements/Results", tag);
-                        IceLogging.Verbose($"Relic 模式，经验需求/结果", tag);
+                        IceLogging.Verbose($"宇宙工具模式，经验需求/结果", tag);
                         foreach (var exp in urgency)
                         {
                             // IceLogging.Verbose($"{exp.Key} : Value: {exp.Value:N2}", tag);
@@ -822,12 +841,21 @@ namespace ICE.Scheduler.Tasks
                             {
                                 if (CosmicHelper.SheetMissionDict.TryGetValue(missionId, out var sheetInfo) && (basicMissionList.Contains(missionId) || specialMissionList.Contains(missionId)))
                                 {
-                                    if (jobLv < sheetInfo.Level)
+                                    bool allLeveled = true;
+                                    foreach (var classes in sheetInfo.Jobs)
+                                    {
+                                        var classLv = Player.GetLevel((Job)classes);
+                                        IceLogging.Verbose($"职业 {classes}：{classLv} 级");
+                                        allLeveled &= classLv >= sheetInfo.Level;
+                                    }
+
+                                    if (!allLeveled)
                                     {
                                         // IceLogging.Verbose($"Skipping Mission: {missionId} due to not high enough lv [Player: {jobLv} | Mission: {sheetInfo.Level}].\n");
-                                        IceLogging.Verbose($"跳过任务：{missionId}，因为等级不足 [玩家：{jobLv} | 任务：{sheetInfo.Level}]。\n");
+                                        IceLogging.Verbose($"跳过任务 {missionId}，至少有一个所需职业未达到 {sheetInfo.Level} 级。\n");
                                         continue;
                                     }
+
 
                                     float score = 0;
                                     foreach (var reward in sheetInfo.RelicXpInfo)
@@ -970,7 +998,7 @@ namespace ICE.Scheduler.Tasks
                     {
                         if (EzThrottler.Throttle("Dumb dumb message"))
                             // IceLogging.Verbose("Not a valid mode was found. ICE. FIX THIS", tag);
-                            IceLogging.Verbose("未找到有效的模式。ICE，修复这个问题。", tag);
+                            IceLogging.Verbose("未找到有效的任务模式。", tag);
                     }
                 }
             }
@@ -984,6 +1012,7 @@ namespace ICE.Scheduler.Tasks
         private static void Insert_GrabMissionTask(uint missionId)
         {
             P.TaskManager.Tasks.Clear();
+            string tag = "Grab Mission";
 
             // Extract materia between missions if spiritbond is ready and next mission is not EX+
             if (C.SelfSpiritbondGather && Task_Spiritbond.IsSpiritbondReadyAny())
@@ -993,6 +1022,24 @@ namespace ICE.Scheduler.Tasks
                     // IceLogging.Info($"Next mission rank {nextMission.Rank} is below EX+, extracting materia first");
                     IceLogging.Info($"下一个任务的等级 {nextMission.Rank} 低于 EX+，先精炼魔晶石");
                     P.TaskManager.Enqueue(() => Task_Spiritbond.ExtractMateria(), "Extracting materia before next mission");
+                }
+            }
+
+            if (CosmicHelper.SheetMissionDict.TryGetValue(missionId, out var sheetInfo))
+            {
+                bool isCollectable = sheetInfo.Attributes.HasFlag(MissionAttributes.Collectables);
+                bool isReducable = sheetInfo.Attributes.HasFlag(MissionAttributes.ReducedItems);
+
+                if (isCollectable && !QuestCheck.CollectablesUnlocked())
+                {
+                    StopForMissingQuest(CollectablesWarning, tag);
+                    return;
+                }
+
+                if (isReducable && !QuestCheck.ReductionUnlocked())
+                {
+                    StopForMissingQuest(ReductionWarning, tag);
+                    return;
                 }
             }
 
@@ -1074,7 +1121,7 @@ namespace ICE.Scheduler.Tasks
                     }
 
                     // IceLogging.Verbose("If we've gotten this far, that means we need to figure out a path to go to the node. Doing so now", tag);
-                    IceLogging.Verbose("如果走到这一步，说明我们需要计算前往采集点的路径，现在开始计算", tag);
+                    IceLogging.Verbose("正在计算前往目标位置的路线。", tag);
                     var randomPosition = Task_NavmeshMove.Gather_RandomFanPosition(startNode);
                     Task_NavmeshMove.Enqueue_NavmeshTask(randomPosition);
 
@@ -1147,7 +1194,7 @@ namespace ICE.Scheduler.Tasks
                 else
                 {
                     // IceLogging.Verbose("If we've gotten this far, that means we need to figure out a path to go to the node. Doing so now");
-                    IceLogging.Verbose("如果走到这一步，说明我们需要计算前往采集点的路径，现在开始计算");
+                    IceLogging.Verbose("正在计算前往目标位置的路线。");
                     Task_NavmeshMove.Enqueue_NavmeshTask(randomFishingHole);
                     randomFishingHole = Vector3.Zero;
                     return true;
@@ -1158,7 +1205,7 @@ namespace ICE.Scheduler.Tasks
                 if (sheetInfo.Attributes.HasFlag(MissionAttributes.Critical))
                 {
                     // IceLogging.Info($"We are currently aimed to do a critical mission, and we're on a crafter(?) so we're not going to move from our spot", tag);
-                    IceLogging.Info($"我们当前的目标是做紧急任务，且处于生产职业（？），因此不会从当前位置移动", tag);
+                    IceLogging.Info($"当前为生产职业的紧急任务，无需移动。", tag);
                     return true;
                 }
                 else
@@ -1167,7 +1214,7 @@ namespace ICE.Scheduler.Tasks
                     if (C.CrafterLocations.TryGetValue(territory, out var location))
                     {
                         // IceLogging.Verbose("If we've gotten this far, that means we need to figure out a path to go to the node. Doing so now");
-                    IceLogging.Verbose("如果走到这一步，说明我们需要计算前往采集点的路径，现在开始计算");
+                    IceLogging.Verbose("正在计算前往目标位置的路线。");
                         Task_NavmeshMove.Enqueue_NavmeshTask(location);
                         return true;
                     }
@@ -1221,49 +1268,48 @@ namespace ICE.Scheduler.Tasks
                     List<uint> viableMissions = new();
                     viableMissions.Add(missionId);
 
-                    var job = CosmicHelper.SheetMissionDict[missionId].Jobs.First();
-
-                    // TODO: Need to just clean this up later, the function to directly grab it is no longer necessary
-                    // Tool Mastery missions are only readable/grabbable from their own tab (3).
-                    byte categoryTab = CosmicHelper.SheetMissionDict[missionId].IsMaster ? CosmicHandler.ToolMasteryTab : (byte)0;
-
-                    if (CorrectJobTab(job, categoryTab))
+                    var sheetInfo = CosmicHelper.SheetMissionDict[missionId];
+                    var allmissions = CosmicHandler.All_AvailableMissions();
+                    if (allmissions.Contains(missionId))
                     {
-                        // IceLogging.Verbose("On the correct tab, we're going to see the total mission count", tag);
-                        IceLogging.Verbose("已在正确的标签页，下面查看任务总数", tag);
-                        var allmissions = CosmicHandler.All_AvailableMissions();
-                        // IceLogging.Verbose($"All mission count: {allmissions.Count()} | Goal: {missionId}");
-                        IceLogging.Verbose($"全部任务数量：{allmissions.Count()} | 目标：{missionId}");
-                        foreach (var mission in allmissions.OrderBy(x => CosmicHelper.SheetMissionDict[x].Rank))
+                        if (EzThrottler.Throttle("Selecting Mission", 1000))
+                            InitiateMission(missionId);
+                    }
+                    else
+                    {
+                        if (EzThrottler.Throttle("Reporting Current Missions"))
                         {
-                            var sheetInfo = CosmicHelper.SheetMissionDict[mission];
-                            IceLogging.Verbose($"ID: [{mission}] | Rank: [{sheetInfo.Rank}]", tag, true);
-                        }
+                            IceLogging.Verbose("未找到目标任务。以下为当前可见的任务。", tag);
+                            foreach (var mission in allmissions.OrderBy(x => CosmicHelper.SheetMissionDict[x].Rank))
+                            {
+                                var allMissionInfo = CosmicHelper.SheetMissionDict[mission];
+                                string jobs = string.Join(", ", allMissionInfo.Jobs);
+                                IceLogging.Verbose($"职业：[{jobs}] | ID：[{mission}] [{allMissionInfo.Name}] | 任务等级：[{allMissionInfo.Rank}]", tag);
+                            }
 
+                            if (sheetInfo.Jobs.Count > 1)
+                            {
+                                if (EzThrottler.Throttle("Swapping tabs"))
+                                {
+                                    IceLogging.Verbose("当前职业的任务列表中没有目标双职业任务，正在切换职业标签页。", tag);
+                                    CorrectJobTab(sheetInfo.Jobs[0]);
+                                }
+                            }
 
-                        if (allmissions.Contains(missionId))
-                        {
-                            if (EzThrottler.Throttle("Selecting Mission", 1000))
-                                InitiateMission(missionId);
-                        }
-                        else
-                        {
                             if (FrameThrottler.Throttle("Counter added", 8))
                                 retryCheck += 1;
 
                             if (retryCheck >= 4)
                             {
                                 // IceLogging.Verbose($"Mission could no longer be found: {missionId}, retrying the process", tag);
-                                IceLogging.Verbose($"已无法再找到任务：{missionId}，重新尝试该流程", tag);
+                                IceLogging.Verbose($"未找到任务 {missionId}，将重新选择任务。", tag);
                                 retryCheck = 0;
                                 P.TaskManager.Tasks.Clear();
                                 return true;
                             }
                         }
                     }
-                    else
-                    {
-                    }
+
                 }
                 else
                 {

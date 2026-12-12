@@ -17,6 +17,8 @@ namespace ICE.Scheduler.Tasks
         private static int PreviousScore = 0;
         private static bool HasInteracted = false;
         private static int TickRate = 0;
+        private static DateTime? eventFiredAt = null;
+        private const int EventGraceMs = 1000;
 
         public static void Enqueue()
         {
@@ -25,6 +27,7 @@ namespace ICE.Scheduler.Tasks
                     new(() => CheckRedAlert(), "Checking for Red Alert Info"),
                     new(() => Mission_TurninV2(), "Turning in the mission to the moon gods", Utils.TaskConfig),
                     new(() => GoldCheck(), "Checking if Gold Check Task needs to be completed"),
+                    new(() => PostEventCheck(), "Allowing plugins a grace period to work off our event"),
                     new(() => CommandCheck(), "Checking for post mission commands"),
                     new(() => JobSwapCheck(), "Checking for necessary job swap")
                 );
@@ -138,6 +141,7 @@ namespace ICE.Scheduler.Tasks
                 Mission_Settings.TurninState = TurninState.None;
 
                 CosmicHelper.Task_UpdateRelicMissionInfo();
+                eventFiredAt = null;
 
                 if (Mission_Settings.StopAfterCurrent)
                 {
@@ -273,7 +277,6 @@ namespace ICE.Scheduler.Tasks
 
             return false;
         }
-
         private static unsafe void ReportMission()
         {
             if (EzThrottler.Throttle("Previous Score Set"))
@@ -282,7 +285,6 @@ namespace ICE.Scheduler.Tasks
             var WKSInstance = WKSManager.Instance();
             WKSInstance->MissionModule->ReportMission();
         }
-
         public static bool? JobSwapCheck()
         {
             if (CosmicHelper.SheetMissionDict[PreviousMissionId].Jobs.Count == 2)
@@ -304,7 +306,6 @@ namespace ICE.Scheduler.Tasks
                 return true;
             }
         }
-
         public static unsafe bool? GoldCheck()
         {
             var managerPtr = WKSManager.Instance();
@@ -369,7 +370,24 @@ namespace ICE.Scheduler.Tasks
 
             return true;
         }
+        public static bool PostEventCheck()
+        {
+            // First call: fire the event and start the grace timer
+            if (eventFiredAt == null)
+            {
+                eventFiredAt = DateTime.UtcNow;
+                P.IceIpc.NotifyMissionCompleted();
+                return false;
+            }
 
+            // Still inside the grace period
+            if ((DateTime.UtcNow - eventFiredAt.Value).TotalMilliseconds < EventGraceMs)
+                return false;
+
+            // Done: reset so the next mission fires again
+            eventFiredAt = null;
+            return true;
+        }
         public static unsafe bool? CommandCheck()
         {
             string tag = "Turnin Mission: Command Check";
@@ -407,7 +425,6 @@ namespace ICE.Scheduler.Tasks
             }
             return true;
         }
-
         public static bool? ExecuteCommand(string command)
         {
             Svc.Commands.ProcessCommand(command);
@@ -415,7 +432,6 @@ namespace ICE.Scheduler.Tasks
             IceLogging.Info($"命令已处理：{command}", "Turnin Mission: Execute Command");
             return true;
         }
-
         public static unsafe int ScoreCheck()
         {
             var wksManager = WKSManager.Instance();
@@ -425,7 +441,6 @@ namespace ICE.Scheduler.Tasks
             var scores = wksManager->State.Scores;
             return scores[(int)(uint)Player.Job - 8];
         }
-
         public static void UpdateScoreInfo()
         {
             var multiplier = 1;
@@ -454,7 +469,6 @@ namespace ICE.Scheduler.Tasks
             }
             PreviousScore = 0;
         }
-
         public static bool? ClearAllPostTask()
         {
             P.TaskManager.Tasks.Clear();

@@ -5,6 +5,7 @@ using FFXIVClientStructs.FFXIV.Client.System.Framework;
 using ICE.Enums;
 using ICE.Ui.MainUi;
 using ICE.Ui.MainUi.Settings;
+using ICE.Ui.MainUi.Settings.Settings_Misc;
 using ICE.Utilities.Cosmic_Helper;
 using ICE.Utilities.ImGuiTools;
 using System.Collections.Generic;
@@ -56,7 +57,7 @@ namespace ICE.Ui
         {
             if (ImGui.BeginPopup("OverlaySettingsPopup"))
             {
-                Misc_Settings.OverlaySettings();
+                SettingsUi.OverlaySettings();
                 ImGui.EndPopup();
             }
 
@@ -164,7 +165,7 @@ namespace ICE.Ui
                 // ModeSelect.Standard => "Standard",
                 ModeSelect.Standard => "标准模式",
                 // ModeSelect.RelicMode => "Relic Grind",
-                ModeSelect.RelicMode => "Relic 刷取模式",
+                ModeSelect.RelicMode => "宇宙工具刷取模式",
                 // ModeSelect.LevelMode => "Leveling Grind",
                 ModeSelect.LevelMode => "练级模式",
                 // ModeSelect.AgendaMode => "Cosmic Agenda",
@@ -231,7 +232,7 @@ namespace ICE.Ui
                 {
                     PlayerHelper.GetItemCount(dronebit.boxId, out var count);
 
-                    ImGui.Text($"Dronebox Count: {count:N0}");
+                    ImGui.Text($"无人机箱数量：{count:N0}");
                 }
             }
             else
@@ -501,8 +502,8 @@ namespace ICE.Ui
                         // Show which hour slot this is if it's not the immediate next hour
                         int hoursAhead = ((nextHour - currentHour) + 24) % 24;
                         // string timeLabel = hoursAhead == 1 ? "Starts in" : $"Starts in ~{hoursAhead}h |";
-                        string timeLabel = hoursAhead == 1 ? "开始于" : $"约 {hoursAhead} 小时后 |";
-                        ImGui.Text($"{timeLabel} {FormatRealTime(startsIn)}");
+                        string timeLabel = hoursAhead == 1 ? "" : $"艾欧泽亚时间约 {hoursAhead} 小时后，";
+                        ImGui.Text($"{timeLabel}距离开始还有 {FormatRealTime(startsIn)}");
                         ImGui.EndTooltip();
                     }
                 }
@@ -590,7 +591,7 @@ namespace ICE.Ui
                                 ImGui.AlignTextToFramePadding();
                             }
 
-                            ImGui_Ice.Draw_XPBar(classInfo.Score, 0, 500_000, $"Class Score: {classInfo.Score:N0} / {500_000:N0}");
+                            ImGui_Ice.Draw_XPBar(classInfo.Score, 0, 500_000, $"技巧点：{classInfo.Score:N0} / {500_000:N0}");
                         }
                     }
                 }
@@ -606,7 +607,7 @@ namespace ICE.Ui
                             ImGui.AlignTextToFramePadding();
                         }
 
-                        ImGui_Ice.Draw_XPBar(classInfo.Score, 0, 500_000, $"Class Score: {classInfo.Score:N0} / {500_000:N0}");
+                        ImGui_Ice.Draw_XPBar(classInfo.Score, 0, 500_000, $"技巧点：{classInfo.Score:N0} / {500_000:N0}");
                     }
                 }
             }
@@ -634,7 +635,7 @@ namespace ICE.Ui
                 else
                 {
                     // ImGui_Ice.Draw_XPBar(actualTotal, 0, maxScore, label: $"Total Score: {actualTotal:N0}");
-                    ImGui_Ice.Draw_XPBar(actualTotal, 0, maxScore, label: $"总分数：{actualTotal:N0}");
+                    ImGui_Ice.Draw_XPBar(actualTotal, 0, maxScore, label: $"总技巧点：{actualTotal:N0}");
                 }
                 if (ImGui.IsItemHovered())
                 {
@@ -649,7 +650,7 @@ namespace ICE.Ui
                         ImGui.SameLine();
                         ImGui.AlignTextToFramePadding();
                         // ImGui.Text($"Score: {jobScore:N0}");
-                        ImGui.Text($"分数：{jobScore:N0}");
+                        ImGui.Text($"技巧点：{jobScore:N0}");
                     }
 
                     ImGui.EndTooltip();
@@ -668,7 +669,7 @@ namespace ICE.Ui
                         ImGui.AlignTextToFramePadding();
                     }
 
-                    ImGui_Ice.Draw_XPBar(classInfo.Mastery, 0, 500_000, $"Mastery: {classInfo.Mastery:N0} / {500_000:N0}");
+                    ImGui_Ice.Draw_XPBar(classInfo.Mastery, 0, 500_000, $"熟练点：{classInfo.Mastery:N0} / {500_000:N0}");
                 }
             }
         }
@@ -691,7 +692,7 @@ namespace ICE.Ui
             {
                 var currentJobId = (uint)Player.Job;
                 var flags = C.Overlay_RelicXpExpanded ? ImGuiTreeNodeFlags.DefaultOpen : ImGuiTreeNodeFlags.None;
-                var open = ImGui.CollapsingHeader("Relic 工具经验", flags);
+                var open = ImGui.CollapsingHeader("宇宙工具经验", flags);
                 if (open != C.Overlay_RelicXpExpanded)
                 {
                     C.Overlay_RelicXpExpanded = open;

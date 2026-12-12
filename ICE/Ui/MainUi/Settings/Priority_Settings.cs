@@ -179,6 +179,7 @@ namespace ICE.Ui.MainUi.Settings
                         MissionTypes.Critical => "紧急通告",
                         MissionTypes.Provisional => "临时任务 [天气/限时/序列]",
                         MissionTypes.Standard => "标准任务 [A->D]",
+                        MissionTypes.ToolMastery => "熟练探索任务",
                         _ => $"{entry}"
                     };
                     ImGui.Text($"{name}");
@@ -286,7 +287,7 @@ namespace ICE.Ui.MainUi.Settings
                 // 17 => "Botanist",
                 // 18 => "Fisher",
                 // _ => "Unknown Job"
-                8 => "刻木师",
+                8 => "刻木匠",
                 9 => "锻铁匠",
                 10 => "铸甲匠",
                 11 => "雕金匠",

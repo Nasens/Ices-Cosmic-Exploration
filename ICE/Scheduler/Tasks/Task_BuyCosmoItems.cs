@@ -541,7 +541,7 @@ namespace ICE.Scheduler.Tasks
                 else if (GenericHelpers.TryGetAddonMaster<ShopExchangeItem>(out var shopExchange) && shopExchange.IsAddonReady)
                 {
                     if (EzThrottler.Throttle($"Token Report"))
-                        IceLogging.Verbose($"Current Token Count: {tokenCount}");
+                        IceLogging.Verbose($"当前探索计划票据数量：{tokenCount}");
 
                     if (tokenCount >= 100)
                     {
@@ -576,7 +576,7 @@ namespace ICE.Scheduler.Tasks
                             {
                                 if (EzThrottler.Throttle("Selecting the item"))
                                 {
-                                    IceLogging.Verbose($"Going to buy: {buyAmount} of booklets");
+                                    IceLogging.Verbose($"准备兑换 {buyAmount} 份探索计划证书");
                                     bookletShop.Select(buyAmount);
                                     NeedsMergeCheck = true; // re-check before the *next* buy, since this purchase will add new stacks
                                 }
@@ -594,7 +594,7 @@ namespace ICE.Scheduler.Tasks
                     else
                     {
                         // IceLogging.Verbose("We've reached the limit of buying booklets, going to exit out", tag);
-                        IceLogging.Verbose("书册购买已达上限，即将退出", tag);
+                        IceLogging.Verbose("票据不足 100 张，停止兑换探索计划证书。", tag);
                         if (CanExchangeMount())
                             P.TaskManager.Insert(BuyPlanetMount, "Buying Planet Mount");
                         return true;
@@ -654,7 +654,7 @@ namespace ICE.Scheduler.Tasks
                 else if (GenericHelpers.TryGetAddonMaster<ShopExchangeItem>(out var shopExchange) && shopExchange.IsAddonReady)
                 {
                     if (EzThrottler.Throttle($"Token Report"))
-                        IceLogging.Verbose($"Current Token Count: {mountCount}");
+                        IceLogging.Verbose($"当前探索计划证书数量：{mountCount}");
 
                     if (mountCount >= 60)
                     {
@@ -675,7 +675,7 @@ namespace ICE.Scheduler.Tasks
                             {
                                 if (EzThrottler.Throttle("Selecting the item"))
                                 {
-                                    IceLogging.Verbose($"Going to buy: {buyAmount} of booklets");
+                                    IceLogging.Verbose($"准备兑换 {buyAmount} 个坐骑");
                                     mountShop.Select(buyAmount);
                                 }
                             }
@@ -690,7 +690,7 @@ namespace ICE.Scheduler.Tasks
                     else
                     {
                         // IceLogging.Verbose("We've reached the limit of buying booklets, going to exit out", tag);
-                        IceLogging.Verbose("书册购买已达上限，即将退出", tag);
+                        IceLogging.Verbose("证书不足 60 份，停止兑换坐骑。", tag);
                         return true;
                     }
                 }

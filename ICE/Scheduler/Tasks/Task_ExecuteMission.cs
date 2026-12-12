@@ -34,9 +34,8 @@ namespace ICE.Scheduler.Tasks
                         // string message = $"[I.C.E.] You didn't read the little warning in the mission setup\n" +
                         //     "You need to update autohook for you to be able to fish here on Auxesia.\n" +
                         //     "Please swap to testing version";
-                        string message = $"[I.C.E.] 您未注意任务设置中的警告提示\n" +
-                            "需要更新 AutoHook 才能在 Auxesia 自动捕鱼。\n" +
-                            "请切换至测试版";
+                        string message = $"[I.C.E.] 当前 AutoHook 版本不支持在{CosmicMoonRegistry.Auxesia.DisplayName}自动捕鱼。\n" +
+                            "请将 AutoHook 更新至测试版。";
                         IceLogging.Error($"{message}", "Execute Mission");
                         Svc.Chat.Print(new()
                         {

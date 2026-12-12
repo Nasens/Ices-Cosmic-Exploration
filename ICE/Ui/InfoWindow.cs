@@ -46,7 +46,7 @@ namespace ICE.Ui
             // ImGui.TextWrapped("This plugin is meant to help you with your cosmic exploration needs, " +
             //                   "from automating the gathering and crafting process, to the buying of shop items or spending those planetary credits away.");
             ImGui.TextWrapped("本插件旨在帮助你完成宇宙探索相关需求，" +
-                              "从自动化采集与制作过程，到购买商店物品或消耗行星点数。");
+                              "从自动化采集与制作过程，到购买商店物品或消耗行星信用点。");
 
             helpSelect_Required.Draw();
 

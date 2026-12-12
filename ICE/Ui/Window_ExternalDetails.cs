@@ -1,22 +1,13 @@
 using Dalamud.Interface;
-using Dalamud.Interface.Textures;
 using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using FFXIVClientStructs.FFXIV.Client.Game.UI;
-using ICE.Ui.MainUi.ModeSelect_Modes;
-using ICE.Ui.MainUi.ModeSelect_Modes.CosmicTable;
 using ICE.Utilities.Cosmic_Helper;
 using ICE.Utilities.GatheringHelper;
 using ICE.Utilities.ImGuiTools;
-using OtterGui;
-using System;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Text;
-using TerraFX.Interop.Windows;
 using static ICE.ConfigFiles.Config.MissionSettings;
-using static MissionTimer;
 
 namespace ICE.Ui
 {
@@ -200,7 +191,7 @@ namespace ICE.Ui
                 {
                     ImGui.TableNextRow();
                     ImGui.TableSetColumnIndex(0);
-                    ImGui.Text($"Mission Exp[s]");
+                    ImGui.Text("宇宙工具经验");
 
                     ImGui.TableNextColumn();
                     for (int i = 0; i < exps.Count; i++)
@@ -274,7 +265,7 @@ namespace ICE.Ui
                 RelicInfo();
 
                 // ScoreInfo(TurninState.Gold, "Class Score", mission.ClassScore)
-                ScoreInfo(TurninState.Gold, "职业分数", mission.ClassScore);
+                ScoreInfo(TurninState.Gold, "技巧点", mission.ClassScore);
 
                 ImGui.TableNextRow();
                 ImGui.TableSetColumnIndex(0);
@@ -354,7 +345,7 @@ namespace ICE.Ui
                 {
                     ImGui.TableNextRow();
                     ImGui.TableSetColumnIndex(0);
-                    // ImGui.Text("Supplied Items")
+                    ImGui.AlignTextToFramePadding();
                     ImGui.Text("补给物品");
 
                     ImGui.TableNextColumn();
@@ -382,8 +373,8 @@ namespace ICE.Ui
 
                 ImGui.TableNextRow();
                 ImGui.TableSetColumnIndex(0);
-                // ImGui.Text($"Notes [Hover over]")
-                ImGui.Text($"备注 [悬停查看]");
+                ImGui.AlignTextToFramePadding();
+                ImGui.Text("备注（悬停查看）");
 
                 ImGui.TableNextColumn();
                 var HasSPM = mission.BestSPM.SPM > 0;
@@ -460,6 +451,14 @@ namespace ICE.Ui
                             ImGui.Text($"[{mission}] - {CosmicHelper.SheetMissionDict[missionUnlock].Name}");
                         }
                         ImGui.EndTooltip();
+                    }
+                }
+                if (CosmicMissionLists.QuickLevelList.Contains(SelectedMission))
+                {
+                    ImGuiEx.IconButton(FontAwesomeIcon.Leaf);
+                    if (ImGui.IsItemHovered())
+                    {
+                        ImGui.SetTooltip("练级模式任务");
                     }
                 }
 
@@ -612,7 +611,7 @@ namespace ICE.Ui
                     {
                         ImGui.TableNextRow();
                         ImGui.TableSetColumnIndex(0);
-                        ImGui.Text($"{entry.Key} [{entry.Value.Completions:N0}]");
+                        ImGui.Text($"{CosmicHelper.TurninStateDisplayName(entry.Key)} [{entry.Value.Completions:N0}]");
 
                         ImGui.TableNextColumn();
                         ImGui.Text($"{entry.Value.Score:N2}");
@@ -683,9 +682,9 @@ namespace ICE.Ui
                 // MissionAttributes.Collectables => "Collectable",
                 MissionAttributes.Collectables => "收藏品",
                 // MissionAttributes.ReducedItems => "Reducable Items",
-                MissionAttributes.ReducedItems => "可缩减物品",
+                MissionAttributes.ReducedItems => "可精选物品",
                 // MissionAttributes.ExpertCraft => "Expert Crafts",
-                MissionAttributes.ExpertCraft => "专家制作",
+                MissionAttributes.ExpertCraft => "高难度制作",
                 // MissionAttributes.Score_TimeRemaining => "Timed Scoring",
                 MissionAttributes.Score_TimeRemaining => "限时计分",
                 // MissionAttributes.Score_Chain => "Chained Gather Scoring",

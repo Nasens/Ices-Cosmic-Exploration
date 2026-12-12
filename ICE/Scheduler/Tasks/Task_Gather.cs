@@ -432,7 +432,6 @@ namespace ICE.Scheduler.Tasks
                 Mission_Settings.nodeCounter = fallbackIndex >= 0 ? fallbackIndex : 0;
             }
         }
-        private const float SmartRoutingThreshold = 50f;
         public static bool? PathandCheckNode()
         {
             var zoneId = Player.Territory;
@@ -442,7 +441,7 @@ namespace ICE.Scheduler.Tasks
 
             if (gatherInfo == null || gatherInfo.Count == 0)
             {
-                PluginLog.Warning($"No route found for mission {CosmicHelper.CurrentLunarMission}");
+                PluginLog.Warning($"未找到任务 {CosmicHelper.CurrentLunarMission} 的采集路线");
                 return true;
             }
 
@@ -655,7 +654,7 @@ namespace ICE.Scheduler.Tasks
                 HadGreaterReach = true;
 
                 if (EzThrottler.Throttle("Log Message for Collectable Action"))
-                    IceLogging.Verbose($"Checking for action usage: Greater Reach");
+                    IceLogging.Verbose($"正在检查能否使用扩展研究");
 
                 if (EzThrottler.Throttle("Using Greater Reach", 500))
                     ActionManager.Instance()->UseAction(ActionType.GeneralAction, 27);
@@ -673,7 +672,7 @@ namespace ICE.Scheduler.Tasks
                     {
                         uint jobId = (uint)Player.Job;
 
-                        IceLogging.Verbose($"Checking for action usage: {action}");
+                        IceLogging.Verbose($"正在检查能否使用技能：{action}");
 
 
                         var actionId = GatheringUtil.GathActionDict[action].ClassAction[jobId];
@@ -868,10 +867,10 @@ namespace ICE.Scheduler.Tasks
 
             var actionId = collectorBuffs[action].ClassAction[jobId];
             if (EzThrottler.Throttle("Log Message for Collectable Action"))
-                IceLogging.Verbose($"Checking for action usage: {actionId} | {action}");
+                IceLogging.Verbose($"正在检查能否使用技能：{actionId} | {action}");
             if (EzThrottler.Throttle("Using Action Buff", 500))
             {
-                IceLogging.Verbose($"Attempting to use collectable buff: [{actionId}] {action}");
+                IceLogging.Verbose($"正在尝试使用收藏品增益技能：[{actionId}] {action}");
                 ActionManager.Instance()->UseAction(ActionType.Action, actionId);
             }
         }
@@ -882,11 +881,11 @@ namespace ICE.Scheduler.Tasks
 
             var actionId = collectorAction[action].ClassAction[jobId];
             if (EzThrottler.Throttle("Log Message for Collectable Action"))
-                IceLogging.Verbose($"Checking for action usage: {actionId} | {action}");
+                IceLogging.Verbose($"正在检查能否使用技能：{actionId} | {action}");
 
             if (EzThrottler.Throttle("Using Action Buff", 100))
             {
-                IceLogging.Verbose($"Attempting to use collectable action: [{actionId}] {action}");
+                IceLogging.Verbose($"正在尝试使用收藏品技能：[{actionId}] {action}");
                 ActionManager.Instance()->UseAction(ActionType.Action, actionId);
             }
         }
@@ -996,13 +995,13 @@ namespace ICE.Scheduler.Tasks
             if (!PlayerHelper.CustomIsBusy)
             {
                 // IceLogging.Debug("Cordial Checkers", tag);
-                IceLogging.Debug("用酒检查", tag);
+                IceLogging.Debug("检查是否需要使用强心剂", tag);
                 if (C.AutoCordial)
                 {
                     if (C.CordialMinRank > 0 && GetCurrentMissionRank() < C.CordialMinRank)
                     {
                         // IceLogging.Debug($"Skipping cordial: mission rank {GetCurrentMissionRank()} below threshold {C.CordialMinRank}", tag);
-                        IceLogging.Debug($"跳过用酒：任务等级 {GetCurrentMissionRank()} 低于阈值 {C.CordialMinRank}", tag);
+                        IceLogging.Debug($"跳过使用强心剂：任务等级 {GetCurrentMissionRank()} 低于阈值 {C.CordialMinRank}", tag);
                         return false;
                     }
                     // IceLogging.Debug($"Min GP: {PlayerHelper.GetGp()} <= {C.CordialMinGp}", tag);
@@ -1068,7 +1067,7 @@ namespace ICE.Scheduler.Tasks
                 {
                     if (EzThrottler.Throttle("No Use Cordial"))
                         // IceLogging.Verbose("We don't have auto cordial enabled, continuing on", tag);
-                        IceLogging.Verbose("未启用自动用酒，继续执行", tag);
+                        IceLogging.Verbose("未启用自动使用强心剂，继续执行", tag);
 
                     return false;
                 }
@@ -1077,7 +1076,7 @@ namespace ICE.Scheduler.Tasks
             {
                 if (EzThrottler.Throttle("Cordial Busy"))
                     // IceLogging.Debug("Player is busy, skipping cordial check", tag);
-                    IceLogging.Debug("玩家忙碌中，跳过用酒检查", tag);
+                    IceLogging.Debug("玩家正忙，跳过强心剂检查", tag);
                 return false;
             }
             return false;
@@ -1089,7 +1088,7 @@ namespace ICE.Scheduler.Tasks
             {
                 // IceLogging.Verbose("Not going to be using a cordial because we'll overcap\n" +
                 //     $"Recovered GP: {PlayerHelper.GetGp() + recoveryGP} | Max GP: {PlayerHelper.MaxGp()}");
-                IceLogging.Verbose("因为会超出上限，所以不使用酒\n" +
+                IceLogging.Verbose("恢复后的 GP 将超出上限，跳过使用强心剂。\n" +
                     $"恢复后 GP：{PlayerHelper.GetGp() + recoveryGP} | 最大 GP：{PlayerHelper.MaxGp()}");
             }
 

@@ -135,7 +135,7 @@ public static unsafe class Utils
         var agent = AgentMap.Instance();
 
         Vector2 pos = MapToWorld(new Vector2(x, y), map.SizeFactor, map.OffsetX, map.OffsetY);
-        IceLogging.Debug($"Current map: {map.RowId} {territoryId} | {map.PlaceName.Value.Name} | {pos.X} {pos.Y} | {x} {y} | {radius} | {tooltip}");
+        IceLogging.Debug($"当前地图：{map.RowId} {territoryId} | {map.PlaceName.Value.Name} | {pos.X} {pos.Y} | {x} {y} | {radius} | {tooltip}");
 
         agent->FlagMarkerCount = 0;
         // agent->IsFlagMarkerSet = false;

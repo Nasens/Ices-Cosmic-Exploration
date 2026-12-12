@@ -165,6 +165,10 @@ namespace ICE.Ui.Debug_Tabs.Debug_Ui
                 UseCordial();
             }
 
+            bool CollectablesUnlocked = QuestCheck.CollectablesUnlocked();
+            bool ReduceUnlocked = QuestCheck.ReductionUnlocked();
+            ImGui.Text($"当前角色已解锁收藏品：{CollectablesUnlocked}");
+            ImGui.Text($"已解锁精选：{ReduceUnlocked}");
             // ImGui.Text($"Any need repaired: {PlayerHelper.AnyNeedsRepair(99)}");
             ImGui.Text($"是否需要修理: {PlayerHelper.AnyNeedsRepair(99)}");
         }

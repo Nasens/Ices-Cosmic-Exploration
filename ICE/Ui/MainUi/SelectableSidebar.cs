@@ -47,8 +47,7 @@ namespace ICE.Ui.MainUi
                 // if (ImGui_Ice.Sidebar_CollaspableHeader("Planet Selection", SidebarTabs.PlanetSelection, FontAwesomeIcon.Moon))
                 if (ImGui_Ice.Sidebar_CollaspableHeader("星球选择", SidebarTabs.PlanetSelection, FontAwesomeIcon.Moon))
                 {
-                    // if (ImGui_Ice.SliderButton("AutoSelectMoon", "Auto Select", ref autoSelectMoon))
-                    if (ImGui_Ice.SliderButton("AutoSelectMoon", "自动选择", ref autoSelectMoon))
+                    if (ImGui_Ice.SliderButton("AutoSelectMoon", "跟随当前星球", ref autoSelectMoon))
                     {
                         C.AutoSelectMoon = autoSelectMoon;
                         C.Save();
@@ -114,7 +113,7 @@ namespace ICE.Ui.MainUi
                         // ImGui_Ice.DrawSelectable_Image(65138, "Dronebit Settings", WindowSelection.DroneShopping);
                         ImGui_Ice.DrawSelectable_Image(65138, "无人机晶片设置", WindowSelection.DroneShopping);
 
-                    ImGui_Ice.DrawSelectable_Image(26176, "Mount Tokens", WindowSelection.MountShopping);
+                    ImGui_Ice.DrawSelectable_Image(26176, "票据兑换", WindowSelection.MountShopping);
                 }
                 // if (ImGui_Ice.Sidebar_CollaspableHeader("Settings", SidebarTabs.Settings, icon: FontAwesomeIcon.Cog))
                 if (ImGui_Ice.Sidebar_CollaspableHeader("设置", SidebarTabs.Settings, icon: FontAwesomeIcon.Cog))
@@ -156,8 +155,7 @@ namespace ICE.Ui.MainUi
                     float iconSpacing = 4;
                     float leftOffset = 10f; // Simple offset from the current position
 
-                    // if (ImGui_Ice.SliderButton("AutoSelectJob", "Auto Select Job", ref autoSelectedJob))
-                    if (ImGui_Ice.SliderButton("AutoSelectJob", "自动选择职业", ref autoSelectedJob))
+                    if (ImGui_Ice.SliderButton("AutoSelectJob", "跟随当前职业", ref autoSelectedJob))
                     {
                         C.AutoPickCurrentJob = autoSelectedJob;
                         C.Save();

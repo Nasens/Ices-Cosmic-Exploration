@@ -52,7 +52,7 @@ namespace ICE.Scheduler.Tasks
                 else
                 {
                     // IceLogging.Verbose("Job swap is complete! Turning in the relic now");
-                    IceLogging.Verbose("职业切换完成！正在交付 Relic");
+                    IceLogging.Verbose("职业切换完成！正在交付宇宙工具");
 
                     return true;
                 }
@@ -196,7 +196,7 @@ namespace ICE.Scheduler.Tasks
                 if (EzThrottler.Throttle($"Selecting jobId: {TurninJob}"))
                 {
                     // IceLogging.Debug($"Selecting Entry: {selectedEntry} for job: {TurninJob} to turnin relic");
-                    IceLogging.Debug($"选择条目：{selectedEntry}，职业：{TurninJob}，用于交付 Relic");
+                    IceLogging.Debug($"选择条目：{selectedEntry}，职业：{TurninJob}，用于交付宇宙工具");
                     selectIconString.Entries[selectedEntry].Select();
                 }
             }

@@ -16,6 +16,7 @@ namespace ICE.Ui.MainUi.Settings
         || C.StopOnceHitLunarCredits
         || C.StopOnceRelicFinished
         || C.StopOnceStandardMissionsGolded
+        || C.StopAtRelicLv
         || C.StopWhenMasteryComplete;
 
         public static void Draw()
@@ -75,7 +76,7 @@ namespace ICE.Ui.MainUi.Settings
 
             bool stopScore = C.StopOnceHitCosmicScore;
             // if (ImGui.Checkbox($"Stop at Cosmic Score", ref stopScore))
-            if (ImGui.Checkbox($"达到宇宙分数时停止", ref stopScore))
+            if (ImGui.Checkbox($"技巧点达标时停止", ref stopScore))
             {
                 C.StopOnceHitCosmicScore = stopScore;
                 C.BuyItems = false;
@@ -152,7 +153,7 @@ namespace ICE.Ui.MainUi.Settings
 
             bool stopMastery = C.StopWhenMasteryComplete;
             // if (ImGui.Checkbox("Stop When Mastery Complete", ref stopMastery))
-            if (ImGui.Checkbox("大师分数完成时停止", ref stopMastery))
+            if (ImGui.Checkbox("熟练点达标时停止", ref stopMastery))
             {
                 C.StopWhenMasteryComplete = stopMastery;
                 C.SaveDebounced();

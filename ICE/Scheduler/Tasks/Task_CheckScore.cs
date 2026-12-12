@@ -69,7 +69,6 @@ namespace ICE.Scheduler.Tasks
                             // IceLogging.Debug("Mission is either timed out, or out of resources. So going to force a turnin", tag);
                             IceLogging.Debug("任务已超时或资源耗尽，将强制交付", tag);
                         SchedulerMain.State = IceState.AbandonMission;
-                        P.AutoHook.Ah_State(false);
                         P.TaskManager.Tasks.Clear();
                         return true;
                     }
@@ -162,7 +161,7 @@ namespace ICE.Scheduler.Tasks
                                 // IceLogging.Info("The threshold for scoring was met. Time to turnin", tag);
                                 IceLogging.Info("已达计分阈值，准备交付", tag);
                                 SchedulerMain.State = IceState.TurninMission;
-                                P.AutoHook.Ah_State(false);
+                                // P.AutoHook.Ah_State(false);
                                 P.TaskManager.Tasks.Clear();
 
                                 return true;
@@ -307,7 +306,7 @@ namespace ICE.Scheduler.Tasks
                                     shouldTurnin = PlayerHelper.GetItemCount(itemId, out var count) && count >= config.Master_Items && rank >= MissionRank.Gold;
                                     if (EzThrottler.Throttle("Item Count Message"))
                                     {
-                                        IceLogging.Verbose($"Turnin was set to Item Count in master. Current Count: {count} | goal: {config.Master_Items}");
+                                        IceLogging.Verbose($"熟练探索任务按物品数量交付。当前数量：{count} | 目标：{config.Master_Items}");
                                     }
                                 }
                             }

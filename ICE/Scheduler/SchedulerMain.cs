@@ -1,4 +1,3 @@
-using ECommons.Automation.NeoTaskManager;
 using ECommons.GameHelpers;
 using ICE.Utilities.Cosmic_Helper;
 using static ICE.Enums.IceState;
@@ -20,10 +19,9 @@ namespace ICE.Scheduler
         }
         internal static bool DisablePlugin()
         {
-            // IceLogging.Debug("Stopping the plugin state", "[Schedular - Disable Plugin]");
-            IceLogging.Debug("正在停止插件运行状态", "[Schedular - Disable Plugin]");
-            P.TaskManager.Abort();
+            IceLogging.Debug("正在停止 ICE", "[Schedular - Disable Plugin]");
             State = IceState.Idle;
+            P.TaskManager.Abort();
             GenericManager.RestorePandoraStates();
             if (P.Navmesh.Installed)
             {

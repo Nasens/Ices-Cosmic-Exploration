@@ -10,9 +10,9 @@ public static class Settings_TableColumns
         // ["Id", "Name", "Cosmo Credits", "Lunar Credits", 
         // "Exp I", "Exp II", "Exp III", "Exp IV", "Exp V", 
         // "Map Location", "Class Score", "Class Exp"];
-        ["ID", "名称", "宇宙点数", "行星点数", 
+        ["ID", "名称", "宇宙信用点", "行星信用点",
         "经验 I", "经验 II", "经验 III", "经验 IV", "经验 V", 
-        "地图位置", "职业分数", "职业经验"];
+        "地图位置", "技巧点", "职业经验"];
 
     public static void ColumnSettings()
     {
@@ -50,7 +50,7 @@ public static class Settings_TableColumns
 
         bool autoShowToken = C.Auto_ShowTokens;
         // if (ImGui.Checkbox("Auto Hide/Show Planet Tokens", ref autoShowToken))
-        if (ImGui.Checkbox("自动隐藏/显示行星代币", ref autoShowToken))
+        if (ImGui.Checkbox("自动显示或隐藏探索计划票据", ref autoShowToken))
         {
             C.Auto_ShowTokens = autoShowToken;
             C.Save();
@@ -82,7 +82,7 @@ public static class Settings_TableColumns
         // "Miner (MIN)",          // 8
         // "Botanist (BTN)",       // 9
         // "Fisher (FSH)"          // 10
-        "刻木师 (CRP)",      // 0
+        "刻木匠 (CRP)",      // 0
         "锻铁匠 (BSM)",     // 1
         "铸甲匠 (ARM)",        // 2
         "雕金匠 (GSM)",      // 3

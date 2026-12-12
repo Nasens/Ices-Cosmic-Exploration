@@ -129,13 +129,7 @@ namespace ICE.Ui.MainUi.ModeSelect_Modes
                 uint currentJobId = (uint)Player.Job;
                 bool usingSupportedJob = CosmicHelper.CrafterJobList.Contains(currentJobId) || CosmicHelper.GatheringJobList.Contains(currentJobId);
 
-                bool AnyStop = C.StopOnceHitCosmicScore
-                             | C.StopWhenLevel
-                            || C.StopOnceHitCosmoCredits
-                            || C.StopOnceHitLunarCredits
-                            || C.StopOnceRelicFinished
-                            || C.StopOnceStandardMissionsGolded;
-                if (AnyStop)
+                if (StopWhen.AnyStop)
                 {
                     ImGui.SameLine(0, 10 * scale);
                     ImGui.SetCursorPosY(ImGui.GetCursorPosY() + yOffset);
@@ -148,16 +142,16 @@ namespace ICE.Ui.MainUi.ModeSelect_Modes
                         ImGui.Text("以下停止条件已启用");
                         if (C.StopOnceHitCosmicScore)
                             // ImGui.BulletText($"Stop at Cosmic Score [{C.CosmicScoreCap:N0}]");
-                            ImGui.BulletText($"达到宇宙分数时停止 [{C.CosmicScoreCap:N0}]");
+                            ImGui.BulletText($"技巧点达标时停止 [{C.CosmicScoreCap:N0}]");
                         if (C.StopWhenLevel)
                             // ImGui.BulletText($"Stop When Level [{C.TargetLevel:N0}]");
                             ImGui.BulletText($"达到等级时停止 [{C.TargetLevel:N0}]");
                         if (C.StopOnceHitCosmoCredits)
                             // ImGui.BulletText($"Stop once cosmo credit hit [{C.CosmoCreditsCap:N0}]");
-                            ImGui.BulletText($"达到宇宙点数时停止 [{C.CosmoCreditsCap:N0}]");
+                            ImGui.BulletText($"达到宇宙信用点时停止 [{C.CosmoCreditsCap:N0}]");
                         if (C.StopOnceHitLunarCredits)
                             // ImGui.BulletText($"Stop once planetary credit hit [{C.LunarCreditsCap:N0}]");
-                            ImGui.BulletText($"达到行星点数时停止 [{C.LunarCreditsCap:N0}]");
+                            ImGui.BulletText($"达到行星信用点时停止 [{C.LunarCreditsCap:N0}]");
                         if (C.StopOnceRelicFinished)
                             // ImGui.BulletText($"Stop once relic completed");
                             ImGui.BulletText($"宇宙工具完成时停止");
@@ -165,8 +159,10 @@ namespace ICE.Ui.MainUi.ModeSelect_Modes
                             // ImGui.BulletText("Stop when all standard missions are golded");
                             ImGui.BulletText("所有标准任务金牌后停止");
 
-                        // ImGui.Text("So if you stop and you're unsure why... this might be why");
-                        ImGui.Text("若插件意外停止，可能是以下原因");
+                        if (C.StopAtRelicLv)
+                            ImGui.BulletText($"达到宇宙工具等级时停止 [{C.RelicLv}]");
+                        if (C.StopWhenMasteryComplete)
+                            ImGui.BulletText($"熟练点达标时停止 [{C.MasteryCap:N0}]");
 
                         ImGui.EndTooltip();
                     }
@@ -217,7 +213,7 @@ namespace ICE.Ui.MainUi.ModeSelect_Modes
                         var missing = new List<string>();
                         if (!CosmicMoonRegistry.HasLevelingContent(unsupportedHub))
                             // missing.Add("QuickLevelList missions");
-                            missing.Add("QuickLevelList 任务");
+                            missing.Add("练级任务列表");
                         if (!CosmicMoonContent.HasGatheringRoutes(unsupportedHub.TerritoryId))
                             // missing.Add("gathering routes");
                             missing.Add("采集路线");
@@ -336,8 +332,8 @@ namespace ICE.Ui.MainUi.ModeSelect_Modes
                         //                  "3: This will take prio over \"Stop @ Relic Turnin\", in the sense that if you have both enabled, it will turnin vs stop. And continue about it's day\n" +
                         //                  "4: If you're on a crafting class, it will return you back to the stop you were crafting post turnin. \n" +
                         //                  "\t- This is optional, you can disable it at your own free will, I just like this so I can just go back to an isolated area of my choosing");
-                        ImGui.SetTooltip("Relic 自动交付说明（若日后逻辑变更，此说明也会更新）：\n" +
-                                         "1：按当前实际职业（非菜单选择）检测 Relic 交付。\n" +
+                        ImGui.SetTooltip("宇宙工具自动交付说明：\n" +
+                                         "1：根据角色当前职业判断能否交付宇宙工具，菜单选择不影响判断。\n" +
                                          "2：未装备工具时才能全自动运行。\n" +
                                          "\t- 暂未实现装备工具时的自动逻辑。\n" +
                                          "3：若与「宇宙工具完成时停止」同时启用，将优先交付而非停止。\n" +
@@ -516,7 +512,7 @@ namespace ICE.Ui.MainUi.ModeSelect_Modes
                     // ImGui_Ice.DrawRankButton("Timed", MissionFilter.Timed, MissionTable);
                     ImGui_Ice.DrawRankButton("限时", MissionFilter.Timed, MissionTable);
                     // ImGui_Ice.DrawRankButton("Master", MissionFilter.Master, MissionTable);
-                    ImGui_Ice.DrawRankButton("大师", MissionFilter.Master, MissionTable);
+                    ImGui_Ice.DrawRankButton("熟练", MissionFilter.Master, MissionTable);
                     // ImGui_Ice.DrawRankButton("A Rank", MissionFilter.ARank, MissionTable);
                     ImGui_Ice.DrawRankButton("A 级", MissionFilter.ARank, MissionTable);
                     // ImGui_Ice.DrawRankButton("B Rank", MissionFilter.BRank, MissionTable);

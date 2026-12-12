@@ -55,7 +55,7 @@ namespace ICE.Ui.Debug_Tabs.Debug_Ui
                     ImGui.TableNextColumn();
                     ImGui.Text(exp.Value.Name);
                     ImGui.TableNextColumn();
-                    ImGui.Text($"{exp.Value.Current} / {exp.Value.Needed} (Max: {exp.Value.Max})");
+                    ImGui.Text($"{exp.Value.Current} / {exp.Value.Needed}（上限：{exp.Value.Max}）");
                 }
             }
         }

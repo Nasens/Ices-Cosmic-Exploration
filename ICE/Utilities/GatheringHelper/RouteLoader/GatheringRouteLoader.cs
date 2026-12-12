@@ -36,7 +36,7 @@ public static class GatheringRouteLoader
         LoadEmbeddedRoutes(_cache);
         LoadDiskRoutes(_cache);
 
-        PluginLog.Information($"Loaded {_cache.Count} gathering routes");
+        PluginLog.Information($"已加载 {_cache.Count} 条采集路线");
         LoadedRoutes = _cache;
     }
 
@@ -58,16 +58,16 @@ public static class GatheringRouteLoader
 
                 if (target.ContainsKey(route.RouteId))
                 {
-                    PluginLog.Warning($"Duplicate route_id {route.RouteId} in {resourceName}, skipping");
+                    PluginLog.Warning($"{resourceName} 中的路线 ID {route.RouteId} 重复，已跳过");
                     continue;
                 }
 
                 target[route.RouteId] = route;
-                PluginLog.Verbose($"Embedded route {route.RouteId} loaded");
+                PluginLog.Verbose($"已加载内置路线 {route.RouteId}");
             }
             catch (Exception ex)
             {
-                PluginLog.Error($"Failed to load embedded route {resourceName}: {ex.Message}");
+                PluginLog.Error($"加载内置路线 {resourceName} 失败：{ex.Message}");
             }
         }
     }
@@ -78,7 +78,12 @@ public static class GatheringRouteLoader
         if (!Directory.Exists(basePath))
             return;
 
-        var files = Directory.GetFiles(basePath, "*.json", SearchOption.AllDirectories);
+        // A route can exist in both the original folder and a legacy translated folder.
+        // Apply the most recently edited copy last, regardless of directory enumeration order.
+        var files = new DirectoryInfo(basePath).EnumerateFiles("*.json", SearchOption.AllDirectories)
+            .OrderBy(file => file.LastWriteTimeUtc)
+            .ThenBy(file => file.FullName, StringComparer.Ordinal)
+            .Select(file => file.FullName);
         int loaded = 0, overridden = 0;
 
         foreach (var file in files)
@@ -98,11 +103,11 @@ public static class GatheringRouteLoader
             }
             catch (Exception ex)
             {
-                PluginLog.Error($"Failed to load route {file}: {ex.Message}");
+                PluginLog.Error($"加载路线 {file} 失败：{ex.Message}");
             }
         }
 
-        PluginLog.Information($"Loaded {loaded} disk routes, {overridden} overrides from {basePath}");
+        PluginLog.Information($"从 {basePath} 加载了 {loaded} 条新路线，覆盖了 {overridden} 条已有路线");
     }
 
     // ── Saving ───────────────────────────────────────────────────────────────
@@ -111,20 +116,26 @@ public static class GatheringRouteLoader
     {
         if (!CosmicMoonRegistry.TryGetMoon(route.TerritoryId, out var moon))
         {
-            PluginLog.Error($"SaveRoute: unknown territory {route.TerritoryId} for route {route.RouteId}");
+            PluginLog.Error($"无法保存路线 {route.RouteId}，未知区域 {route.TerritoryId}");
             return;
         }
 
-        var dir = Path.Combine(GetBasePath(), $"{moon.TerritoryId}_{moon.DisplayName}");
-        Directory.CreateDirectory(dir);
+        var basePath = GetBasePath();
+        var fileName = $"route_{route.RouteId}.json";
+        var path = Path.Combine(basePath, moon.GatheringRoutesFolder, fileName);
+        var legacyPath = Path.Combine(basePath, $"{moon.TerritoryId}_{moon.DisplayName}", fileName);
 
-        var path = Path.Combine(dir, $"route_{route.RouteId}.json");
+        // Keep editing existing Chinese files in place. New routes use the stable folder name.
+        if (File.Exists(legacyPath) && (!File.Exists(path) || File.GetLastWriteTimeUtc(legacyPath) > File.GetLastWriteTimeUtc(path)))
+            path = legacyPath;
+
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         route.DateModified = DateTime.UtcNow;
 
         File.WriteAllText(path, JsonSerializer.Serialize(route, WriteOptions));
         LoadedRoutes[route.RouteId] = route;
 
-        PluginLog.Verbose($"Saved route {route.RouteId} -> {path}");
+        PluginLog.Verbose($"已将路线 {route.RouteId} 保存至 {path}");
         LoadAllRoutes();
     }
 

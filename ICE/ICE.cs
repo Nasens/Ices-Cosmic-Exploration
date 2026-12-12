@@ -48,6 +48,7 @@ public sealed partial class ICE : IDalamudPlugin
     internal AutoHookIPC AutoHook;
     internal IceCosmicExplorationIPC IceIpc;
     internal GlamourerIPC GlamourIpc;
+    internal NotificationMasterIPC NotificationIPC;
 
     public ICE(IDalamudPluginInterface pi)
     {
@@ -70,6 +71,7 @@ public sealed partial class ICE : IDalamudPlugin
         AutoHook = new();
         IceIpc = new();
         GlamourIpc = new(Svc.PluginInterface);
+        NotificationIPC = new();
 
         // all the windows
         windowSystem = new();
@@ -80,13 +82,13 @@ public sealed partial class ICE : IDalamudPlugin
         externalDetails = new();
 
         EzCmd.Add("/icecosmic", OnCommand, """
-            Open plugin interface
-            /ice help - shows all commands
-            /ice clear - removes all missions
-            /ice stop - stops ICE
-            /ice start - Starts ICE
-            /ice add | remove | toggle | only 
-            /ice flag [id] - Opens the map and marks where the area of gathering is.
+            打开或关闭 ICE 主窗口
+            /ice help - 显示命令帮助
+            /ice clear - 取消选择所有任务
+            /ice stop - 停止 ICE
+            /ice start - 启动 ICE
+            /ice add | remove | toggle | only - 修改指定任务的启用状态
+            /ice flag [id] - 在地图上标记指定任务的采集范围
             """);
         EzCmd.Add("/ice", OnCommand);
         EzCmd.Add("/IceCosmic", OnCommand);
@@ -105,6 +107,8 @@ public sealed partial class ICE : IDalamudPlugin
             mainWindow.IsOpen = true;
             C.SelectedTab = WindowSelection.MiscSettings;
         };
+
+        Svc.ClientState.TerritoryChanged += OnTerritoryChange;
 
         // timer stuff
         MissionTimer = new MissionTimer();
@@ -177,6 +181,15 @@ public sealed partial class ICE : IDalamudPlugin
         }
     }
 
+    private void OnTerritoryChange(uint TerritoryId)
+    {
+        bool isInCosmic = PlayerHelper.IsInCosmicZone();
+        if (isInCosmic && !overlayWindow.IsOpen && C.ShowOverlay)
+            P.overlayWindow.IsOpen = true;
+        else if (!isInCosmic && overlayWindow.IsOpen)
+            P.overlayWindow.IsOpen = false;
+    }
+
     private void OnDraw()
     {
         if (PlayerHelper.IsInCosmicZone() && Player.Available)
@@ -190,6 +203,7 @@ public sealed partial class ICE : IDalamudPlugin
         GenericHelpers.Safe(() => Svc.Framework.Update -= Tick);
         GenericHelpers.Safe(() => Svc.PluginInterface.UiBuilder.Draw -= OnDraw);
         GenericHelpers.Safe(() => Svc.PluginInterface.UiBuilder.Draw -= windowSystem.Draw);
+        GenericHelpers.Safe(() => Svc.ClientState.TerritoryChanged -= OnTerritoryChange);
         GenericHelpers.Safe(TextAdvancedManager.UnlockTA);
         GenericHelpers.Safe(YesAlreadyManager.Unlock);
         GenericHelpers.Safe(PictoService.Dispose);
@@ -318,34 +332,24 @@ public sealed partial class ICE : IDalamudPlugin
         }
         else if (firstArg.ToLower() == "help")
         {
-            // string helpMessage = $"- - ICE Commands Help - - \n" +
-            string helpMessage = $"- - ICE 命令帮助 - - \n" +
-                                 // $"/ice help - show all available commands\n" +
-                                 $"/ice help - 显示所有可用命令\n" +
-                                 // $"/ice -> opens the main settings\n" +
-                                 $"/ice -> 打开主设置窗口\n" +
-                                 // $"/ice s -> opens the settings menu\n" +
-                                 $"/ice s -> 打开设置菜单\n" +
-                                 // $" - - - Mission specific - - - \n" +
-                                 $" - - - 任务相关 - - - \n" +
-                                 // $"/ice stop - Stops ICE\n" +
-                                 $"/ice stop - 停止 ICE\n" +
-                                 // $"/ice start - starts ICE \n" +
-                                 $"/ice start - 启动 ICE\n" +
-                                 // $"The rest of the commands work by doing a single id/multiple in a row \n" +
-                                 $"其余命令可连续输入一个或多个任务 ID\n" +
-                                 // $"EX. /ice add 10 155 185\n" +
-                                 $"例：/ice add 10 155 185\n" +
-                                 // $"/ice add (ids) - enables select missions\n" +
-                                 $"/ice add (ids) - 启用指定任务\n" +
-                                 // $"/ice remove (ids) - removes/disables select missions\n" +
-                                 $"/ice remove (ids) - 禁用指定任务\n" +
-                                 // $"/ice toggle (ids) - toggles select mission ids" +
-                                 $"/ice toggle (ids) - 切换指定任务启用状态" +
-                                 // $"/ice only (ids) - makes only select missions enabled" +
-                                 $"/ice only (ids) - 仅启用指定任务" +
-                                 // $"/ice flag (id) - opens the map and flags the mission (if it has one).\n";
-                                 $"/ice flag (id) - 在地图上标记任务位置（若有标记）。\n";
+            const string helpMessage = """
+                —— ICE 命令帮助 ——
+                /ice - 打开或关闭主窗口
+                /ice help - 显示命令帮助
+                /ice s - 打开设置
+                /ice i - 打开信息窗口
+                /ice debug - 打开调试窗口
+                /ice overlay - 显示悬浮窗
+                /ice start - 启动 ICE
+                /ice stop - 停止 ICE
+                /ice clear - 取消选择所有任务
+                /ice flag [ID] - 在地图上标记指定任务的采集范围（仅限有标记的任务）
+                以下命令可指定多个任务 ID，用空格分隔，例如 /ice add 10 155 185
+                /ice add [ID] - 启用指定任务
+                /ice remove [ID] - 禁用指定任务
+                /ice toggle [ID] - 切换指定任务的启用状态
+                /ice only [ID] - 仅启用指定任务
+                """;
             Svc.Chat.Print(helpMessage);
         }
         else if (firstArg.ToLower() == "overlay")

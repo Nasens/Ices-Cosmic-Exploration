@@ -1,12 +1,12 @@
 {
   "Author": "Ice",
   "Name": "Ice's Cosmic Exploration",
-  "Punchline": "The gathering companion that we all needed.",
-  "Description": "A little helper to go gather your heart out.",
+  "Punchline": "宇宙探索的采集与制作助手。",
+  "Description": "管理宇宙探索任务，协助采集、捕鱼和制作，支持查看宇宙工具研究进度与设置停止条件。",
   "ApplicableVersion": "any",
   "Tags": [
     "Gatherers"
   ],
-  "RepoUrl": "https://github.com/LeontopodiumNivale14/Ices-Cosmic-Exploration",
+  "RepoUrl": "https://github.com/Nasens/Ices-Cosmic-Exploration",
   "IconUrl": "https://puni.sh/api/plugins/icon/70"
 }

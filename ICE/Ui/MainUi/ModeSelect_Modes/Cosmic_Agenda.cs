@@ -172,7 +172,7 @@ namespace ICE.Ui.MainUi.ModeSelect_Modes
                     ImGui.SetNextItemWidth(200);
                     if (ImGui.BeginCombo("##Playlist Options", optionName))
                     {
-                        foreach (PlaylistOptions option in Enum.GetValues<PlaylistOptions>())
+                        foreach (PlaylistOptions option in PlaylistOptionsOrder)
                         {
                             if (option == PlaylistOptions.GoldClassMissions)
                                 continue;
@@ -451,7 +451,7 @@ namespace ICE.Ui.MainUi.ModeSelect_Modes
                 // ModeSelect.Standard => "Standard",
                 ModeSelect.Standard => "标准模式",
                 // ModeSelect.RelicMode => "Relic Grind Mode",
-                ModeSelect.RelicMode => "Relic 刷取模式",
+                ModeSelect.RelicMode => "宇宙工具刷取模式",
                 // ModeSelect.LevelMode => "Leveling Mode",
                 ModeSelect.LevelMode => "练级模式",
                 // ModeSelect.ScoreMode => "Scoring Mode",
@@ -645,12 +645,12 @@ namespace ICE.Ui.MainUi.ModeSelect_Modes
                                 if (classScore.TryGetValue(agendaInfo.SelectedJob, out var job))
                                 {
                                     // ImGui.SetTooltip($"Current Score: {job.Score:N0}");
-                                    ImGui.SetTooltip($"当前分数：{job.Score:N0}");
+                                    ImGui.SetTooltip($"当前技巧点：{job.Score:N0}");
                                 }
                                 else
                                 {
                                     // ImGui.SetTooltip($"No score can be loaded");
-                                    ImGui.SetTooltip("无法加载分数");
+                                    ImGui.SetTooltip("无法加载技巧点");
                                 }
                             }
                         }
@@ -668,12 +668,12 @@ namespace ICE.Ui.MainUi.ModeSelect_Modes
                                 if (masteryScore.TryGetValue(agendaInfo.SelectedJob, out var job))
                                 {
                                     // ImGui.SetTooltip($"Current Mastery: {job.Mastery:N0}");
-                                    ImGui.SetTooltip($"当前大师分数：{job.Mastery:N0}");
+                                    ImGui.SetTooltip($"当前熟练点：{job.Mastery:N0}");
                                 }
                                 else
                                 {
                                     // ImGui.SetTooltip("No Mastery info can be loaded");
-                                    ImGui.SetTooltip("无法加载大师分数信息");
+                                    ImGui.SetTooltip("无法加载熟练点信息");
                                 }
                             }
                         }
@@ -685,7 +685,7 @@ namespace ICE.Ui.MainUi.ModeSelect_Modes
                         {
                             foreach (ModeSelect option in Enum.GetValues(typeof(ModeSelect)))
                             {
-                                if (option == ModeSelect.AgendaMode)
+                                if (option == ModeSelect.AgendaMode || option == ModeSelect.MissionGoldMode)
                                     continue;
                                 else
                                 {

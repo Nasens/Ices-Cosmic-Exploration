@@ -45,7 +45,7 @@ namespace ICE.Ui.MainUi.Settings
                 // ImGui.BulletText("Keep: Will buy up to that many items to make sure that you have in your inventory. This count doesn't go down between runs.\n" +
                 //                  "Useful for things like cordials where you want to always have a certain amount on hand");
                 ImGui.BulletText("保留：购买至该数量以确保背包持有。运行间不会减少。\n" +
-                                 "适用于 cordial 等需常备的物品");
+                                 "适用于强心剂等需常备的物品");
                 // ImGui.BulletText("Buy: Will buy X amount of those items, as it buys it from the vendor, the number will decrease until it hits 0.\n" +
                 //                  "Good for one off buys, or something that you only need a particular amount of");
                 ImGui.BulletText("购买：购买指定数量，从商人处购入后递减至 0。\n" +
@@ -71,7 +71,7 @@ namespace ICE.Ui.MainUi.Settings
 
             ImGui.SetNextItemWidth(150);
             // if (ImGui.SliderInt("Keep this much Cosmocredits", ref CosmoKeepAmount, 0, buyAtAmount))
-            if (ImGui.SliderInt("保留宇宙点数数量", ref CosmoKeepAmount, 0, buyAtAmount))
+            if (ImGui.SliderInt("保留的宇宙信用点", ref CosmoKeepAmount, 0, buyAtAmount))
             {
                 C.CosmoKeepAmount = CosmoKeepAmount;
                 C.SaveDebounced();
@@ -81,7 +81,7 @@ namespace ICE.Ui.MainUi.Settings
             if (Task_BuyCosmoItems.CanPurchaseAnyItem())
             {
                 // ImGui.Text("You can buy cosmocredit items from the list!");
-                ImGui.Text("当前可购买清单中的宇宙点数物品！");
+                ImGui.Text("当前可用宇宙信用点购买清单中的物品！");
             }
             else
             {

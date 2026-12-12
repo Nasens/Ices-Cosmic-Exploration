@@ -331,10 +331,10 @@ namespace ICE.Ui.MainUi.ModeSelect_Modes
                     // ImGui.TableSetupColumn("##Relic_XPBar");
                     ImGui.TableSetupColumn("##Relic_XPBar");
                     // ImGui.TableSetupColumn("Score");
-                    ImGui.TableSetupColumn("分数");
+                    ImGui.TableSetupColumn("技巧点");
                     ImGui.TableSetupColumn("##Score_XPBar");
                     // ImGui.TableSetupColumn("Mastery");
-                    ImGui.TableSetupColumn("大师");
+                    ImGui.TableSetupColumn("熟练点");
                     ImGui.TableSetupColumn("##Mastery_XPBar");
 
                     ImGui.TableHeadersRow();
@@ -428,7 +428,7 @@ namespace ICE.Ui.MainUi.ModeSelect_Modes
                     ImGui.TableNextRow();
                     ImGui.TableSetColumnIndex(0);
                     // ImGui_Ice.Table_FullCenterText($"Class Score");
-                    ImGui_Ice.Table_FullCenterText($"职业分数");
+                    ImGui_Ice.Table_FullCenterText($"技巧点");
 
                     ImGui.TableNextRow();
                     ImGui.TableSetColumnIndex(0);
@@ -451,7 +451,7 @@ namespace ICE.Ui.MainUi.ModeSelect_Modes
                     ImGui.TableNextRow();
                     ImGui.TableSetColumnIndex(0);
                     // ImGui_Ice.Table_FullCenterText($"Mastery Score");
-                    ImGui_Ice.Table_FullCenterText($"大师分数");
+                    ImGui_Ice.Table_FullCenterText($"熟练点");
 
                     ImGui.TableNextRow();
                     ImGui.TableSetColumnIndex(0);
